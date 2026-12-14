@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stay Informed — Green Hub | UniPd & Padova</title>
+  <link rel="icon" href="logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow" data-i18n="informed.eyebrow">Curated Knowledge</span>
+        <h1 data-i18n="informed.title">Stay informed with credible climate sources</h1>
+        <p data-i18n="informed.subtitle"></p>
+      </div>
+    </section>
+
+    <!-- Infographics: Scientific Literacy -->
+    <section class="section section--alt">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="informed.infographicTitle"></h2>
+          <p class="section-subtitle" data-i18n="informed.infographicSub"></p>
+        </div>
+        <div class="grid-4" id="informed-checklist-grid"></div>
+      </div>
+    </section>
+
+    <!-- Curated Resources Directory -->
+    <section class="section">
+      <div class="container">
+        <div class="category-pills" id="resource-filters"></div>
+        <div class="grid-3" id="resources-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="js/i18n.js"></script>
+  <script src="data/opportunities.js"></script>
+  <script src="data/pages-data.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    (function () {
+      let activeType = "all";
+
+      function render() {
+        const { t, pick } = window.GreenHubI18n;
+        const { checklist, resources } = window.GREENHUB_PAGES_DATA.informed;
+
+        document.getElementById("informed-checklist-grid").innerHTML = checklist
+          .map(
+            (c) => `
+          <article class="card">
+            <div class="step-number" style="margin-bottom:14px;">${c.step}</div>
+            <h3 style="font-size:1.08rem; margin-bottom:8px;">${pick(c.title)}</h3>
+            <p style="margin:0; font-size:0.92rem; color:var(--text-muted);">${pick(c.desc)}</p>
+          </article>
+        `
+          )
+          .join("");
+
+        const filters = [
+          { id: "all", label: t("informed.filterAll") },
+          { id: "website", label: t("informed.filterWebsite") },
+          { id: "report", label: t("informed.filterReport") },
+          { id: "newsletter", label: t("informed.filterNewsletter") },
+          { id: "youtube", label: t("informed.filterYoutube") }
+        ];
+
+        const filterEl = document.getElementById("resource-filters");
+        filterEl.innerHTML = filters
+          .map((f) => `<button type="button" class="pill-btn ${activeType === f.id ? "is-active" : ""}" data-rtype="${f.id}">${f.label}</button>`)
+          .join("");
+
+        filterEl.querySelectorAll("[data-rtype]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeType = btn.getAttribute("data-rtype");
+            render();
+          });
+        });
+
+        const visible = activeType === "all" ? resources : resources.filter((r) => r.type === activeType);
+        document.getElementById("resources-grid").innerHTML = visible
+          .map(
+            (r) => `
+          <article class="card card--interactive" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+            <div>
+              <span class="badge badge--green" style="margin-bottom:10px;">${pick(r.tag)}</span>
+              <h3 style="font-size:1.18rem; margin-bottom:8px;">${r.name}</h3>
+              <p style="margin:0; font-size:0.94rem; color:var(--text-muted);">${pick(r.desc)}</p>
+            </div>
+            <div>
+              <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="opp-link">${t("informed.visitResource")}</a>
+            </div>
+          </article>
+        `
+          )
+          .join("");
+      }
+
+      document.addEventListener("DOMContentLoaded", render);
+      window.addEventListener("greenhub:langchange", render);
+    })();
+  </script>
+</body>
+</html>

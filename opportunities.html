@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opportunities Explorer — Green Hub | UniPd & Padova</title>
+  <meta name="description" content="Filter sustainability research, theses, internships, green jobs, volunteering, activism, events, and sustainable habits in Padova." />
+  <link rel="icon" href="logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow" data-i18n="opportunities.eyebrow">Opportunities Explorer</span>
+        <h1 data-i18n="opportunities.title">Opportunities in Padova & UniPd</h1>
+        <p data-i18n="opportunities.subtitle"></p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:40px;">
+      <div class="container">
+        <!-- Quick Category Pills -->
+        <div class="category-pills" id="category-pills"></div>
+
+        <!-- Search & Filter Bar -->
+        <div class="filter-bar">
+          <div class="filter-grid">
+            <div class="field-group">
+              <label for="search-input" class="field-label" data-i18n="opportunities.searchLabel">Search keywords</label>
+              <input
+                type="search"
+                id="search-input"
+                class="input"
+                data-i18n-placeholder="opportunities.searchPlaceholder"
+                placeholder="Search by title, skill, topic, or organization..."
+              />
+            </div>
+
+            <div class="field-group">
+              <label for="category-select" class="field-label" data-i18n="opportunities.categoryLabel">Category</label>
+              <select id="category-select" class="select"></select>
+            </div>
+
+            <div class="field-group">
+              <label for="department-select" class="field-label" data-i18n="opportunities.departmentLabel">Department / Scope</label>
+              <select id="department-select" class="select"></select>
+            </div>
+
+            <button type="button" id="reset-filters-btn" class="btn btn--secondary" data-i18n="opportunities.resetFilters">Reset</button>
+          </div>
+        </div>
+
+        <div class="results-meta">
+          <span id="results-count"></span>
+          <span style="font-size:0.88rem;">
+            <span data-i18n="opportunities.suggestPrompt"></span>
+            <a href="suggest.html" style="color:var(--green-700); font-weight:700;" data-i18n="opportunities.suggestLink"></a>
+          </span>
+        </div>
+
+        <div class="grid-3" id="opportunities-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="js/i18n.js"></script>
+  <script src="data/opportunities.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    (function () {
+      const state = {
+        q: "",
+        category: "all",
+        department: "all"
+      };
+
+      function readUrlParams() {
+        const params = new URLSearchParams(window.location.search);
+        const cat = params.get("category");
+        const dept = params.get("department");
+        const q = params.get("q");
+        if (cat && window.GREENHUB_DATA.categories.some((c) => c.id === cat)) {
+          state.category = cat;
+        }
+        if (dept && window.GREENHUB_DATA.departments.some((d) => d.id === dept)) {
+          state.department = dept;
+        }
+        if (q) {
+          state.q = q;
+        }
+      }
+
+      function syncUrl() {
+        const params = new URLSearchParams();
+        if (state.category !== "all") params.set("category", state.category);
+        if (state.department !== "all") params.set("department", state.department);
+        if (state.q.trim()) params.set("q", state.q.trim());
+        const qs = params.toString();
+        const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+        window.history.replaceState(null, "", nextUrl);
+      }
+
+      function populateControls() {
+        const { t, pick } = window.GreenHubI18n;
+        const { categories, departments } = window.GREENHUB_DATA;
+
+        const catSelect = document.getElementById("category-select");
+        catSelect.innerHTML = `<option value="all">${t("opportunities.allCategories")}</option>` +
+          categories.map((c) => `<option value="${c.id}">${pick(c.name)}</option>`).join("");
+        catSelect.value = state.category;
+
+        const deptSelect = document.getElementById("department-select");
+        deptSelect.innerHTML = `<option value="all">${t("opportunities.allDepartments")}</option>` +
+          departments.map((d) => `<option value="${d.id}">${pick(d.name)}</option>`).join("");
+        deptSelect.value = state.department;
+
+        const pills = document.getElementById("category-pills");
+        pills.innerHTML = `
+          <button type="button" class="pill-btn ${state.category === "all" ? "is-active" : ""}" data-cat="all">${t("opportunities.allCategories")}</button>
+          ${categories.map((c) => `<button type="button" class="pill-btn ${state.category === c.id ? "is-active" : ""}" data-cat="${c.id}">${pick(c.name)}</button>`).join("")}
+        `;
+        pills.querySelectorAll("[data-cat]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.category = btn.getAttribute("data-cat");
+            catSelect.value = state.category;
+            syncUrl();
+            render();
+          });
+        });
+
+        document.getElementById("search-input").value = state.q;
+      }
+
+      function render() {
+        const { t, pick } = window.GreenHubI18n;
+        const { categories, departments, opportunities } = window.GREENHUB_DATA;
+        const query = state.q.trim().toLowerCase();
+
+        document.querySelectorAll("#category-pills .pill-btn").forEach((btn) => {
+          btn.classList.toggle("is-active", btn.getAttribute("data-cat") === state.category);
+        });
+
+        const filtered = opportunities.filter((item) => {
+          if (state.category !== "all" && item.category !== state.category) return false;
+          if (state.department !== "all" && item.department !== state.department) return false;
+          if (!query) return true;
+          const haystack = [
+            pick(item.title),
+            pick(item.summary),
+            pick(item.description),
+            pick(item.organization),
+            pick(item.location),
+            item.department
+          ].join(" ").toLowerCase();
+          return haystack.includes(query);
+        });
+
+        document.getElementById("results-count").textContent = t("opportunities.showingCount", { count: filtered.length });
+
+        const grid = document.getElementById("opportunities-grid");
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-state" style="grid-column: 1 / -1;">
+              <h3 style="margin-bottom:8px;">${t("opportunities.noResultsTitle")}</h3>
+              <p style="color:var(--text-muted); margin-bottom:18px;">${t("opportunities.noResultsDesc")}</p>
+              <button type="button" class="btn btn--secondary" id="empty-reset-btn">${t("opportunities.resetFilters")}</button>
+            </div>
+          `;
+          document.getElementById("empty-reset-btn").addEventListener("click", resetFilters);
+          return;
+        }
+
+        grid.innerHTML = filtered
+          .map((item) => {
+            const catObj = categories.find((c) => c.id === item.category);
+            const deptObj = departments.find((d) => d.id === item.department);
+            return `
+              <article class="opp-card">
+                ${item.image ? `<img src="${item.image}" alt="${pick(item.title)}" class="opp-card-thumb" />` : ""}
+                <div class="opp-card-body">
+                  <div class="badge-row">
+                    <span class="badge badge--green">${catObj ? pick(catObj.name) : item.category}</span>
+                    <span class="badge badge--sky">${item.department}</span>
+                  </div>
+                  <h3><a href="opportunity.html?id=${item.id}">${pick(item.title)}</a></h3>
+                  <p class="opp-card-summary">${pick(item.summary)}</p>
+                </div>
+                <div class="opp-card-footer">
+                  <span class="opp-org">${deptObj ? deptObj.id : item.department} · ${pick(item.commitment)}</span>
+                  <a href="opportunity.html?id=${item.id}" class="opp-link">${t("opportunities.viewDetails")}</a>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      function resetFilters() {
+        state.q = "";
+        state.category = "all";
+        state.department = "all";
+        populateControls();
+        syncUrl();
+        render();
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        readUrlParams();
+        populateControls();
+        render();
+
+        document.getElementById("search-input").addEventListener("input", (e) => {
+          state.q = e.target.value;
+          syncUrl();
+          render();
+        });
+
+        document.getElementById("category-select").addEventListener("change", (e) => {
+          state.category = e.target.value;
+          syncUrl();
+          render();
+        });
+
+        document.getElementById("department-select").addEventListener("change", (e) => {
+          state.department = e.target.value;
+          syncUrl();
+          render();
+        });
+
+        document.getElementById("reset-filters-btn").addEventListener("click", resetFilters);
+      });
+
+      window.addEventListener("greenhub:langchange", () => {
+        populateControls();
+        render();
+      });
+    })();
+  </script>
+</body>
+</html>

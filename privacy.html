@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy — Green Hub | UniPd & Padova</title>
+  <link rel="icon" href="logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow" data-i18n="privacy.eyebrow">Transparency</span>
+        <h1 data-i18n="privacy.title">Privacy & Data Notice</h1>
+        <p data-i18n="privacy.subtitle"></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container" style="max-width:800px;">
+        <div class="card" id="privacy-content"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="js/i18n.js"></script>
+  <script src="data/opportunities.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    (function () {
+      function renderPrivacy() {
+        const isIt = window.GreenHubI18n.getLang() === "it";
+        document.getElementById("privacy-content").innerHTML = isIt
+          ? `
+            <h2>Trattamento dei dati su Green Hub</h2>
+            <p>Green Hub è un progetto studentesco curato da Catharsis per la comunità dell'Università di Padova e della città di Padova.</p>
+            <h3>1. Preferenza di lingua</h3>
+            <p>Il selettore EN / IT salva esclusivamente una preferenza tecnica nel <code>localStorage</code> del tuo browser (<code>greenhub_lang</code>). Non vengono usati cookie di profilazione o tracciamento pubblicitario.</p>
+            <h3>2. Moduli di segnalazione e feedback</h3>
+            <p>I moduli nella pagina <em>Suggerisci una nuova opportunità</em> e <em>Contatti</em> non pubblicano automaticamente alcun dato personale né inviano contenuti a database pubblici senza revisione manuale del team Catharsis.</p>
+            <h3>3. Contatti</h3>
+            <p>Per richieste di aggiornamento o rimozione puoi scrivere a <a href="mailto:hello@catharsis-greenhub.example.org" style="color:var(--green-700); text-decoration:underline;">hello@catharsis-greenhub.example.org</a>.</p>
+          `
+          : `
+            <h2>Data Handling on Green Hub</h2>
+            <p>Green Hub is a student-led platform curated by Catharsis for the University of Padova and Padova community.</p>
+            <h3>1. Language Preference</h3>
+            <p>The EN / IT switcher stores only a functional preference in your browser's <code>localStorage</code> (<code>greenhub_lang</code>). No advertising cookies or third-party trackers are used.</p>
+            <h3>2. Proposal & Feedback Forms</h3>
+            <p>Submissions on the <em>Suggest an Opportunity</em> and <em>Contacts</em> pages are never published automatically and are reviewed manually by the Catharsis editorial team.</p>
+            <h3>3. Contact</h3>
+            <p>For updates or removal requests, write to <a href="mailto:hello@catharsis-greenhub.example.org" style="color:var(--green-700); text-decoration:underline;">hello@catharsis-greenhub.example.org</a>.</p>
+          `;
+      }
+
+      document.addEventListener("DOMContentLoaded", renderPrivacy);
+      window.addEventListener("greenhub:langchange", renderPrivacy);
+    })();
+  </script>
+</body>
+</html>

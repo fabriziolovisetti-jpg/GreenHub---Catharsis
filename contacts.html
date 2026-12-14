@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contacts & Feedback — Green Hub | UniPd & Padova</title>
+  <link rel="icon" href="logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow" data-i18n="contacts.eyebrow">Get in Touch</span>
+        <h1 data-i18n="contacts.title">Contacts & Community Feedback</h1>
+        <p data-i18n="contacts.subtitle"></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container detail-layout">
+        <div class="card">
+          <h2 style="font-size:1.45rem; margin-bottom:6px;" data-i18n="contacts.feedbackTitle"></h2>
+          <p style="color:var(--text-muted); margin-bottom:22px;" data-i18n="contacts.feedbackSub"></p>
+
+          <form id="feedback-form" style="display:grid; gap:16px;">
+            <div class="grid-2">
+              <div class="field-group">
+                <label for="fb-name" class="field-label" data-i18n="contacts.fbName"></label>
+                <input type="text" id="fb-name" class="input" />
+              </div>
+              <div class="field-group">
+                <label for="fb-email" class="field-label" data-i18n="contacts.fbEmail"></label>
+                <input type="email" id="fb-email" class="input" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="fb-topic" class="field-label" data-i18n="contacts.fbTopic"></label>
+              <select id="fb-topic" class="select">
+                <option value="experience">My Green Hub Experience</option>
+                <option value="partnership">UniPd / Padova Partnership</option>
+                <option value="correction">Update an Opportunity Contact</option>
+                <option value="other">General Question</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="fb-msg" class="field-label" data-i18n="contacts.fbMessage"></label>
+              <textarea id="fb-msg" class="textarea" required></textarea>
+            </div>
+
+            <div>
+              <button type="submit" class="btn btn--primary" data-i18n="contacts.fbSubmit"></button>
+            </div>
+          </form>
+
+          <div id="feedback-success" class="notice-box" style="display:none; margin-top:16px;">
+            <strong style="display:block; margin-bottom:4px;" data-i18n="contacts.fbSuccessTitle"></strong>
+            <span data-i18n="contacts.fbSuccessDesc"></span>
+          </div>
+        </div>
+
+        <aside class="card" style="background:var(--green-50); border-color:var(--green-200);">
+          <h3 style="font-size:1.2rem; margin-bottom:16px;" data-i18n="contacts.channelsTitle"></h3>
+          <div class="info-list">
+            <div class="info-row">
+              <span class="info-key">Project</span>
+              <span class="info-val">Catharsis — Green Hub</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">Email</span>
+              <span class="info-val"><a href="mailto:hello@catharsis-greenhub.example.org" style="color:var(--green-700); text-decoration:underline;">hello@catharsis-greenhub.example.org</a></span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">Location</span>
+              <span class="info-val">Padova, Italy (UniPd Campus)</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">Propose Initiative</span>
+              <span class="info-val"><a href="suggest.html" style="color:var(--green-700); text-decoration:underline;">Suggest page →</a></span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="js/i18n.js"></script>
+  <script src="data/opportunities.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const form = document.getElementById("feedback-form");
+      const success = document.getElementById("feedback-success");
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        form.reset();
+        success.style.display = "block";
+      });
+    });
+  </script>
+</body>
+</html>
